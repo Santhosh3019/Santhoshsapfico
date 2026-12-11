@@ -1,617 +1,1476 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SAP Fiori Launchpad — Santhosh Kumar M (SAP FICO Consultant)</title>
-  <meta name="description" content="Authentic SAP S/4HANA Fiori Launchpad portfolio for Santhosh Kumar M, SAP FICO Consultant." />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    html, body, #content {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    .fioriLaunchpadCanvas {
+      padding: 1.5rem 2rem;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+    .fioriMovableTile {
+      cursor: grab;
+    }
+
+    .fioriMovableTile:active {
+      cursor: grabbing;
+    }
+
+    .fioriScreenshotImg {
+      max-width: 720px;
+      border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9);
+      border-radius: 0.25rem;
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .fioriKpiTile {
+      margin-right: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .fioriSkillTag {
+      margin-right: 0.4rem;
+      margin-bottom: 0.4rem;
+    }
+
+    @media (max-width: 600px) {
+      .fioriLaunchpadCanvas {
+        padding: 1rem;
+      }
+    }
+  </style>
+
+  <!-- Official OpenUI5 / SAPUI5 Bootstrap with Standard SAP Horizon Theme -->
+  <script
+    id="sap-ui-bootstrap"
+    src="https://sdk.openui5.org/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-libs="sap.m, sap.f, sap.ui.core, sap.ui.layout"
+    data-sap-ui-compatVersion="edge"
+    data-sap-ui-async="true"
+  ></script>
+
+  <script>
+    sap.ui.require([
+      "sap/ui/core/Core",
+      "sap/ui/core/mvc/Controller",
+      "sap/ui/core/mvc/XMLView",
+      "sap/ui/model/json/JSONModel",
+      "sap/m/MessageToast",
+      "sap/m/Dialog",
+      "sap/m/Image",
+      "sap/m/Button",
+      "sap/m/VBox",
+      "sap/m/Text",
+      "sap/m/ObjectStatus",
+      "sap/m/HBox",
+      "sap/m/Panel"
+    ], function (
+      Core, Controller, XMLView, JSONModel, MessageToast,
+      Dialog, Image, Button, VBox, Text, ObjectStatus, HBox, Panel
+    ) {
+      "use strict";
+
+      var SAP_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 34">' +
+          '<defs>' +
+            '<linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#00B4F0"/>' +
+              '<stop offset="55%" stop-color="#0076CB"/>' +
+              '<stop offset="100%" stop-color="#004F9F"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<polygon points="0,0 72,0 49,34 0,34" fill="url(#g)"/>' +
+          '<text x="6" y="24.5" fill="#FFFFFF" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="21">SAP</text>' +
+        '</svg>'
+      );
+
+      var STORAGE_KEY = "fiori_launchpad_tile_order_v2";
+
+      var FALLBACK_PROFILE = {
+        name: "Santhosh Kumar M",
+        role: "SAP FICO Consultant",
+        subtitle: "SAP S/4HANA FI Functional Consultant • GL, AP, AR, Bank Accounting, DMEE & EBS",
+        location: "Chennai, India",
+        phone: "+91 6374652498",
+        email: "santhoshkumarm300901@gmail.com",
+        linkedinUrl: "https://www.linkedin.com/in/santhosh-kumar-m-sap-fico",
+        calendlyUrl: "https://calendly.com/santhoshkumarm300901/30min",
+        resumePdfPath: "./assets/resume.pdf",
+        careerStartDate: "2024-01-01",
+        availability: {
+          status: "available",
+          label: "Open to SAP FI / S4HANA Roles"
+        },
+        metrics: {
+          clientsHandled: 4,
+          ticketsResolved: 250,
+          isoFormatsDesigned: 150,
+          slaCompliance: "98%"
+        },
+        summary: "SAP FICO Consultant with 2+ years of experience in SAP S/4HANA specializing in GL, AP, AR, BA, DMEE and EBS configurations. Proven experience in delivering 1 end-to-end implementation project and 1 support project, ensuring timely incident resolution, root cause analysis, and adherence to SLA commitments with JIRA.",
+        experienceHistory: [
+          {
+            company: "Findroids Technology Aps",
+            title: "SAP FICO Consultant",
+            period: "2024 – Present",
+            location: "Chennai, India",
+            clients: ["PTTEP", "JL Cohen", "PaulsCorp", "Fresenius"],
+            highlights: [
+              "Led end-to-end SAP FI configuration and F110 automation for global Payment Adapter rollout across APAC, EMEA, WHEM, and LATAM regions (PTTEP, JL Cohen).",
+              "Configured enterprise structure, GL accounts, OBPM, house banks, and DMEE; designed 150+ ISO 20022 XML payment formats (PAIN.001) for country- and bank-specific compliance.",
+              "Supported Electronic Bank Statement (EBS) implementation in OT83 (PaulsCorp, Fresenius) across MT940, CAMT.053, and BAI2 formats with posting rules, FEBEP transaction types, and search strings.",
+              "Managed UAT, go-live, and production support via JIRA with 98% SLA adherence and 250+ resolved tickets."
+            ]
+          }
+        ],
+        education: {
+          degree: "Bachelor of Engineering (Electronics and Communication Engineering)",
+          year: "2023",
+          institution: "P.S.R. Engineering College, Sivakasi, Tamil Nadu"
+        },
+        coreCompetencies: [
+          "SAP FI Core: General Ledger (New GL), AP, AR, Bank Accounting, Period-End Closing",
+          "SAP CO: Cost Center Accounting (CCA), Profit Center Accounting (PCA)",
+          "Treasury & Banking: F110 APP, DMEE/DMEEX, BCM, BAM, ISO 20022, EBS (MT940, CAMT.053, BAI2)",
+          "Integration & Compliance: FI-MM (P2P), FI-SD (O2C), SWIFT, H2H, API-based banking integration",
+          "Support & Delivery: Implementation & Support Projects, UAT, Go-Live, Production Support"
+        ],
+        extendedSkills: [
+          "ECC 6.0", "ACDOCA", "Universal Journal", "Document Splitting", "Parallel Accounting",
+          "FAGL_FCV", "FSV", "PMW", "Withholding Tax (TDS)", "ERS", "Dunning (F150)",
+          "FSCM Credit / Dispute / Collections", "Lockbox", "Cash Positioning", "Asset Accounting (FI-AA)",
+          "KSV5", "Activity Types", "CO-IO", "Segment Reporting", "WIP & Variance Analysis",
+          "CO-PA", "WRICEF", "FS/FSD", "Month-End & Year-End Closing", "Hypercare", "L2/L3 Support", "ServiceNow"
+        ]
+      };
+
+      var FALLBACK_PROJECTS = [
+        {
+          id: "global-payment-adapter-f110",
+          title: "Global Payment Adapter Rollout & F110 Automation",
+          client: "PTTEP & JL Cohen",
+          industry: "Energy & Healthcare Services",
+          projectType: "End-to-End Implementation",
+          duration: "APAC, EMEA, WHEM & LATAM",
+          modules: ["FI-GL", "FI-AP", "F110", "DMEEX", "OBPM", "Bank Accounting"],
+          summary: "Led end-to-end SAP FI configuration and F110 Automatic Payment Program automation across four global regions, delivering 150+ ISO 20022 XML payment formats (PAIN.001).",
+          challenges: [
+            "Fragmented regional payment files across APAC, EMEA, WHEM, and LATAM.",
+            "Strict country- and bank-specific ISO 20022 PAIN.001 XML tag validations.",
+            "Tight UAT and go-live cutover timelines with SWIFT / H2H / API teams."
+          ],
+          keyAchievements: [
+            "Configured enterprise structure, GL clearing accounts, House Banks, OBPM1-4, and FBZP rules.",
+            "Designed and tested 150+ ISO 20022 XML (PAIN.001) DMEE/DMEEX trees.",
+            "Managed UAT, go-live, and production support via JIRA with end-user training."
+          ],
+          tcodesUsed: ["F110", "FBZP", "DMEEX", "OBPM1", "OBPM4", "FI12_HBANK", "FS00", "OX02", "OBC4"]
+        },
+        {
+          id: "ebs-ot83-bank-reconciliation",
+          title: "Electronic Bank Statement (EBS) & Reconciliation",
+          client: "PaulsCorp & Fresenius",
+          industry: "Manufacturing & Healthcare",
+          projectType: "Implementation & Rollout",
+          duration: "MT940 / CAMT.053 / BAI2",
+          modules: ["FI-BL", "OT83", "EBS", "House Banks", "FI-AR / FI-AP"],
+          summary: "Supported EBS implementation in OT83 across MT940, CAMT.053, and BAI2 formats to automate daily bank reconciliation and exception clearing.",
+          challenges: [
+            "High volume of unallocated bank statement items (FEBEP exceptions).",
+            "Multiple international formats (MT940, CAMT.053, BAI2) with differing external codes."
+          ],
+          keyAchievements: [
+            "Configured OT83 account symbols, posting rules, FEBEP transaction types, and house banks.",
+            "Assisted in building search strings and interpretation algorithms for automated clearing.",
+            "Validated FF_5 statement imports and resolved exceptions in FEBAN."
+          ],
+          tcodesUsed: ["OT83", "FF_5", "FEBAN", "FEB_BSPROC", "FI12", "FS00", "SM30"]
+        },
+        {
+          id: "s4hana-fi-ams-support",
+          title: "S/4HANA FI Core Production Support & Period-End Operations",
+          client: "Enterprise Global Clients",
+          industry: "Cross-Industry AMS",
+          projectType: "Production Support (L2/L3)",
+          duration: "Ongoing • 98% SLA Compliance",
+          modules: ["FI-GL", "FI-AP", "FI-AR", "BP / CVI", "FI-MM", "FI-SD"],
+          summary: "Delivered L2/L3 SAP S/4HANA FI production support via JIRA, resolving 250+ incidents with root-cause analysis across GL, AP, AR, BP synchronization, and month-end closing.",
+          challenges: [
+            "BP/CVI synchronization errors blocking PO and invoice postings.",
+            "FI-MM (OBYC) and FI-SD (VKOA) account determination mismatches during month-end."
+          ],
+          keyAchievements: [
+            "Resolved 250+ functional incidents in JIRA while maintaining 98% SLA compliance.",
+            "Supported period-end closing, FAGL_FCV foreign currency valuation, and FS/FSD documentation."
+          ],
+          tcodesUsed: ["BP", "FS00", "OB52", "OBYC", "VKOA", "FAGL_FCV", "FB60", "FBL1N", "FAGLL03"]
+        }
+      ];
+
+      var FB60_GUIDE = {
+        slug: "fb60",
+        title: "Vendor Invoice Entry & Posting (FB60)",
+        shortTitle: "FB60 Vendor Invoice",
+        module: "FI-AP (Accounts Payable)",
+        primaryTcode: "FB60",
+        category: "AP Invoice Processing",
+        sproPath: "SPRO -> Financial Accounting -> Financial Accounting Global Settings -> Document -> Document Types (OBA7) & Number Ranges (FBN1)",
+        overview: "FB60 is the standard SAP FI-AP Enjoy transaction for posting non-PO vendor invoices. Before executing FB60, Document Type KR, Document Number Range (FBN1), open Posting Periods (OB52), Vendor BP Role FLVN00 with Reconciliation Account (FS00), and Tax Codes (FTXP) must be configured.",
+        tables: [
+          { table: "BKPF", description: "Accounting Document Header (Document Type KR, Posting Date, Currency)" },
+          { table: "BSEG / ACDOCA", description: "Accounting Document Line Items & S/4HANA Universal Journal" },
+          { table: "LFB1 / BSIK", description: "Vendor Company Code Data & Open Vendor Line Items (Cleared -> BSAK)" }
+        ],
+        prerequisites: [
+          {
+            id: "fb60-doc-type",
+            order: 1,
+            label: "Verify Document Type KR & Number Range 19 (OBA7 / FBN1)",
+            buttonLabel: "Doc Type & Number Range (OBA7)",
+            shortName: "OBA7 / FBN1",
+            tcodes: ["OBA7", "FBN1"],
+            subGuide: {
+              title: "Document Type KR & Number Range Interval (OBA7 / FBN1)",
+              summary: "Document Type KR is assigned Number Range 19 for Vendor Invoices with Account Types K (Vendor), S (G/L), and M (Material) allowed.",
+              sproPath: "SPRO -> Financial Accounting Global Settings -> Document -> Document Types -> Define Document Types for Entry View",
+              tcodes: ["OBA7", "FBN1"],
+              tables: [{ table: "T003", description: "Document Types" }, { table: "NRIV", description: "FI Document Number Range Intervals (RF_BELEG)" }],
+              steps: [
+                {
+                  stepNumber: 1,
+                  title: "Verify Document Type KR & Maintain Interval 19",
+                  tcode: "OBA7 / FBN1",
+                  sproPath: "Document -> Document Types / Document Number Ranges",
+                  description: "Confirm Document Type KR points to Number Range 19 and maintain fiscal-year interval 1900000000 – 1999999999 in FBN1 for Company Code 1000.",
+                  table: "T003 / NRIV",
+                  screenshot: "./assets/screenshots/bp/fyv-ob29-obbo.svg",
+                  caption: "OB29 / OB52 & Posting Period Readiness Reference"
+                }
+              ]
+            }
+          },
+          {
+            id: "fb60-vendor-gl",
+            order: 2,
+            label: "Verify Vendor BP (FLVN00) & Expense / Recon GL Accounts (FS00)",
+            buttonLabel: "Vendor & GL Check (BP / FS00)",
+            shortName: "BP / FS00",
+            tcodes: ["BP", "FS00"],
+            subGuide: {
+              title: "Vendor BP FLVN00 & GL Accounts Readiness",
+              summary: "Confirm the Vendor exists in Company Code 1000 with Reconciliation Account 211000 and an Expense GL (e.g., 400100) exists in FS00.",
+              sproPath: "Transaction BP (Role FLVN00) & Transaction FS00",
+              tcodes: ["BP", "FS00"],
+              tables: [{ table: "LFB1", description: "Vendor Company Code Segment" }, { table: "SKB1", description: "GL Company Code Segment" }],
+              steps: [
+                {
+                  stepNumber: 1,
+                  title: "Verify Vendor Reconciliation Account & Expense GL",
+                  tcode: "BP / FS00",
+                  sproPath: "BP -> Role FLVN00 -> Company Code / FS00",
+                  description: "Check Reconciliation Account 211000 is assigned in BP Role FLVN00 and Expense GL 400100 allows Tax Category & Cost Center input.",
+                  table: "LFB1 / SKB1",
+                  screenshot: "./assets/screenshots/bp/gl-fs00-recon.svg",
+                  caption: "FS00: Vendor Reconciliation Account 211000 Setup"
+                }
+              ]
+            }
+          }
+        ],
+        steps: [
+          {
+            stepNumber: 1,
+            title: "Check Open Posting Periods for Account Types K & S",
+            tcode: "OB52",
+            sproPath: "SPRO -> Financial Accounting Global Settings -> Ledgers -> Fiscal Year and Posting Periods -> Posting Periods -> Open and Close Posting Periods",
+            description: "Ensure Posting Period Variant ZPPV has current periods open for Account Types + (All), K (Vendors), and S (G/L Accounts).",
+            tables: ["T001B"],
+            notes: "Period closed errors (F5 201) during FB60 are resolved directly in OB52.",
+            screenshot: "./assets/screenshots/bp/fyv-ob29-obbo.svg",
+            caption: "OB52: Open Posting Periods for Account Types K (Vendors) and S (G/L)"
+          },
+          {
+            stepNumber: 2,
+            title: "Enter Vendor Invoice Header & G/L Line Items in FB60",
+            tcode: "FB60",
+            sproPath: "SAP Easy Access -> Accounting -> Financial Accounting -> Accounts Payable -> Document Entry -> Invoice (FB60)",
+            description: "Enter Vendor ID, Invoice Date, Posting Date, Reference, Amount, and Tax Code. In the G/L Items grid, enter Expense GL (400100), Debit amount, and Cost Center. Click 'Simulate' to inspect Dr Expense / Cr Vendor (PK 31) and Post.",
+            tables: ["BKPF", "BSEG", "ACDOCA"],
+            notes: "Verify Payment Terms & Baseline Date on the Payment tab so F110 picks up the invoice accurately.",
+            screenshot: "./assets/screenshots/bp/bp-flvn00-general.svg",
+            caption: "Vendor BP & Payment Terms Alignment for FB60 / F110"
+          },
+          {
+            stepNumber: 3,
+            title: "Verify Open Vendor Line Item in FBL1N",
+            tcode: "FBL1N",
+            sproPath: "SAP Easy Access -> Accounts Payable -> Account -> Display/Change Line Items (FBL1N)",
+            description: "Execute FBL1N for the Vendor and Company Code 1000 with 'Open Items' selected. Confirm red open-item status, Due Date calculation, and readiness for F110 Automatic Payment Run.",
+            tables: ["BSIK", "ACDOCA"],
+            notes: "After F110 clears the invoice, it moves from BSIK (Open) to BSAK (Cleared).",
+            screenshot: "./assets/screenshots/f110/f110-proposal-run.svg",
+            caption: "Vendor Open Items Ready for F110 Payment Proposal"
+          }
+        ]
+      };
+
+      function calculateExperience(startDateStr) {
+        var parts = (startDateStr || "2024-01-01").split("-");
+        var startYear = parseInt(parts[0], 10) || 2024;
+        var startMonth = (parseInt(parts[1], 10) || 1) - 1;
+        var startDay = parseInt(parts[2], 10) || 1;
+        var now = new Date();
+        var totalMonths = (now.getFullYear() - startYear) * 12 + (now.getMonth() - startMonth);
+        if (now.getDate() < startDay) {
+          totalMonths -= 1;
+        }
+        totalMonths = Math.max(0, totalMonths);
+        var years = Math.floor(totalMonths / 12);
+        var months = totalMonths % 12;
+        return {
+          years: years,
+          months: months,
+          totalMonths: totalMonths,
+          shortLabel: years + " Yrs " + months + " Mos",
+          longLabel: years + " Years, " + months + " Months"
+        };
+      }
+
+      function buildDeliveryDonutSvg(sTenureShort) {
+        return '<div style="padding:0.5rem;display:flex;align-items:center;justify-content:center;">' +
+          '<svg width="188" height="188" viewBox="0 0 188 188" role="img" aria-label="SAP FICO Delivery Breakdown">' +
+            '<circle cx="94" cy="94" r="68" fill="none" stroke="#e5e5e5" stroke-width="22" />' +
+            '<circle cx="94" cy="94" r="68" fill="none" stroke="#0a6ed1" stroke-width="22" stroke-dasharray="170.9 256.4" stroke-dashoffset="106.8" />' +
+            '<circle cx="94" cy="94" r="68" fill="none" stroke="#107e3e" stroke-width="22" stroke-dasharray="106.8 320.5" stroke-dashoffset="-64.1" />' +
+            '<circle cx="94" cy="94" r="68" fill="none" stroke="#e9730c" stroke-width="22" stroke-dasharray="85.5 341.8" stroke-dashoffset="-170.9" />' +
+            '<circle cx="94" cy="94" r="68" fill="none" stroke="#5d36ff" stroke-width="22" stroke-dasharray="64.1 363.2" stroke-dashoffset="-256.4" />' +
+            '<text x="94" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">' + sTenureShort + '</text>' +
+            '<text x="94" y="106" text-anchor="middle" font-size="11" fill="#6a6d70">SAP FICO Exp</text>' +
+          '</svg>' +
+        '</div>';
+      }
+
+      function buildFs00GuideFromBp(bpGuide) {
+        if (!bpGuide || !Array.isArray(bpGuide.prerequisites)) {
+          return null;
+        }
+        var glPrereq = bpGuide.prerequisites.find(function (p) {
+          return p.id === "gl-recon-accounts";
+        });
+        if (!glPrereq || !glPrereq.subGuide) {
+          return null;
+        }
+        var sub = glPrereq.subGuide;
+        return {
+          slug: "fs00",
+          title: sub.title,
+          shortTitle: "FS00 GL Accounts",
+          module: "FI-GL (General Ledger)",
+          primaryTcode: "FS00",
+          category: "GL Master & Reconciliation",
+          sproPath: sub.sproPath,
+          overview: sub.summary,
+          tables: sub.tables || [],
+          prerequisites: [],
+          steps: (sub.steps || []).map(function (st) {
+            return {
+              stepNumber: st.stepNumber,
+              title: st.title,
+              tcode: st.tcode,
+              sproPath: st.sproPath,
+              description: st.description,
+              tables: st.table ? [st.table] : [],
+              notes: "Required before assigning Reconciliation Accounts in BP Role FLVN00 / FLCU00.",
+              screenshot: st.screenshot,
+              caption: st.caption
+            };
+          })
+        };
+      }
+
+      function loadSavedOrder(aDefaultTiles) {
+        try {
+          var sSaved = window.localStorage.getItem(STORAGE_KEY);
+          if (!sSaved) {
+            return aDefaultTiles;
+          }
+          var aOrder = JSON.parse(sSaved);
+          if (!Array.isArray(aOrder)) {
+            return aDefaultTiles;
+          }
+          var aOrdered = [];
+          aOrder.forEach(function (sKey) {
+            var oMatch = aDefaultTiles.find(function (t) { return t.key === sKey; });
+            if (oMatch) {
+              aOrdered.push(oMatch);
+            }
+          });
+          aDefaultTiles.forEach(function (t) {
+            if (!aOrdered.some(function (placed) { return placed.key === t.key; })) {
+              aOrdered.push(t);
+            }
+          });
+          return aOrdered;
+        } catch (e) {
+          return aDefaultTiles;
+        }
+      }
+
+      function saveTileOrder(aTiles) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(aTiles.map(function (t) {
+            return t.key;
+          })));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function fetchJsonSafe(sUrl) {
+        return window.fetch(sUrl).then(function (r) {
+          if (!r.ok) {
+            throw new Error("HTTP " + r.status);
+          }
+          return r.json();
+        });
+      }
+
+      var VIEW_XML = [
+        '<mvc:View',
+        '  controllerName="local.fioriLaunchpad.App"',
+        '  xmlns="sap.m"',
+        '  xmlns:f="sap.f"',
+        '  xmlns:core="sap.ui.core"',
+        '  xmlns:dnd="sap.ui.core.dnd"',
+        '  xmlns:form="sap.ui.layout.form"',
+        '  xmlns:mvc="sap.ui.core.mvc"',
+        '  displayBlock="true">',
+        '  <App id="fioriApp">',
+
+        '    <!-- ==================== LAUNCHPAD HOME ==================== -->',
+        '    <Page id="launchpadPage" showHeader="false" backgroundDesign="Solid">',
+        '      <f:ShellBar',
+        '        id="launchpadShellBar"',
+        '        title="Home"',
+        '        secondTitle="{viewModel>/shellSecondTitle}"',
+        '        homeIcon="{viewModel>/sapLogo}"',
+        '        showNotifications="true"',
+        '        notificationsNumber="3"',
+        '        notificationsPressed=".onNotificationsPress"',
+        '        homeIconPressed=".onHomePress">',
+        '        <f:searchManager>',
+        '          <f:SearchManager placeholder="Search apps or T-codes (BP, FS00, FB60, F110, OT83)..." search=".onShellSearch" />',
+        '        </f:searchManager>',
+        '        <f:additionalContent>',
+        '          <Button icon="sap-icon://palette" tooltip="Switch SAP Horizon Light / Dark" press=".onToggleTheme" />',
+        '        </f:additionalContent>',
+        '        <f:profile>',
+        '          <Avatar initials="SK" displaySize="XS" press=".onProfileAvatarPress" />',
+        '        </f:profile>',
+        '      </f:ShellBar>',
+        '      <VBox class="fioriLaunchpadCanvas">',
+        '        <Title text="My SAP Fiori Apps" titleStyle="H4" class="sapUiSmallMarginBottom" />',
+        '        <f:GridContainer id="tilesGrid" snapToRow="true" items="{viewModel>/tiles}">',
+        '          <f:layout>',
+        '            <f:GridContainerSettings rowSize="5.25rem" columnSize="5.25rem" gap="0.5rem" />',
+        '          </f:layout>',
+        '          <f:layoutXS>',
+        '            <f:GridContainerSettings rowSize="5rem" columnSize="5rem" gap="0.5rem" />',
+        '          </f:layoutXS>',
+        '          <f:dragDropConfig>',
+        '            <dnd:DragDropInfo',
+        '              sourceAggregation="items"',
+        '              targetAggregation="items"',
+        '              dropPosition="Between"',
+        '              drop=".onTileDrop" />',
+        '          </f:dragDropConfig>',
+        '          <f:items>',
+        '            <GenericTile',
+        '              class="fioriMovableTile"',
+        '              header="{viewModel>header}"',
+        '              subheader="{viewModel>subheader}"',
+        '              frameType="OneByOne"',
+        '              visible="{viewModel>visible}"',
+        '              press=".onTilePress">',
+        '              <layoutData>',
+        '                <f:GridContainerItemLayoutData minRows="2" columns="2" />',
+        '              </layoutData>',
+        '              <customData>',
+        '                <core:CustomData key="appKey" value="{viewModel>key}" />',
+        '              </customData>',
+        '              <tileContent>',
+        '                <TileContent unit="{viewModel>unit}" footer="{viewModel>footer}">',
+        '                  <NumericContent',
+        '                    value="{viewModel>value}"',
+        '                    scale="{viewModel>scale}"',
+        '                    valueColor="{viewModel>valueColor}"',
+        '                    indicator="{viewModel>indicator}"',
+        '                    icon="{viewModel>icon}"',
+        '                    withMargin="false" />',
+        '                </TileContent>',
+        '              </tileContent>',
+        '            </GenericTile>',
+        '          </f:items>',
+        '        </f:GridContainer>',
+        '        <MessageStrip',
+        '          visible="{= ${viewModel>/visibleTileCount} === 0 }"',
+        '          text="No matching Launchpad tiles found. Clear search to display all apps."',
+        '          type="Information"',
+        '          showIcon="true"',
+        '          class="sapUiSmallMarginTop" />',
+        '      </VBox>',
+        '    </Page>',
+
+        '    <!-- ==================== APP 1: CONSULTANT PROFILE & IMPACT ==================== -->',
+        '    <Page id="profilePage" showHeader="false" backgroundDesign="Standard">',
+        '      <f:ShellBar',
+        '        title="Consultant Profile &amp; Impact"',
+        '        secondTitle="{profile>/name} • {profile>/role}"',
+        '        homeIcon="{viewModel>/sapLogo}"',
+        '        showNavButton="true"',
+        '        navButtonPressed=".onNavBack"',
+        '        homeIconPressed=".onNavBack">',
+        '        <f:additionalContent>',
+        '          <Button icon="sap-icon://palette" tooltip="Switch SAP Horizon Light / Dark" press=".onToggleTheme" />',
+        '        </f:additionalContent>',
+        '        <f:profile>',
+        '          <Avatar initials="SK" displaySize="XS" press=".onProfileAvatarPress" />',
+        '        </f:profile>',
+        '      </f:ShellBar>',
+        '      <ObjectHeader',
+        '        title="{profile>/name}"',
+        '        number="{viewModel>/tenureShort}"',
+        '        numberUnit="SAP S/4HANA Experience"',
+        '        icon="sap-icon://employee"',
+        '        backgroundDesign="Translucent"',
+        '        responsive="true">',
+        '        <statuses>',
+        '          <ObjectStatus title="Availability" text="{profile>/availability/label}" state="Success" />',
+        '        </statuses>',
+        '        <attributes>',
+        '          <ObjectAttribute title="Role" text="{profile>/role}" />',
+        '          <ObjectAttribute title="Employer" text="Findroids Technology Aps" />',
+        '          <ObjectAttribute title="Location" text="{profile>/location}" />',
+        '          <ObjectAttribute title="Education" text="B.E. ECE ({profile>/education/year})" />',
+        '        </attributes>',
+        '      </ObjectHeader>',
+        '      <IconTabBar class="sapUiResponsiveContentPadding" expandable="false">',
+        '        <items>',
+        '          <IconTabFilter text="Overview" icon="sap-icon://business-objects-experience">',
+        '            <MessageStrip text="{profile>/summary}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" />',
+        '            <Panel headerText="Delivery KPIs" class="sapUiSmallMarginBottom">',
+        '              <FlexBox wrap="Wrap" alignItems="Start">',
+        '                <GenericTile class="fioriKpiTile" header="Tenure" subheader="Auto-Calculated" frameType="OneByOne">',
+        '                  <tileContent><TileContent unit="Live" footer="Since Jan 2024"><NumericContent value="{viewModel>/tenureNumeric}" scale="Yrs" valueColor="Good" icon="sap-icon://history" withMargin="false" /></TileContent></tileContent>',
+        '                </GenericTile>',
+        '                <GenericTile class="fioriKpiTile" header="Clients Handled" subheader="Global Rollouts" frameType="OneByOne">',
+        '                  <tileContent><TileContent unit="Clients" footer="PTTEP, JL Cohen, PaulsCorp, Fresenius"><NumericContent value="{profile>/metrics/clientsHandled}" valueColor="Neutral" icon="sap-icon://customer" withMargin="false" /></TileContent></tileContent>',
+        '                </GenericTile>',
+        '                <GenericTile class="fioriKpiTile" header="Support Tickets" subheader="JIRA L2/L3" frameType="OneByOne">',
+        '                  <tileContent><TileContent unit="Resolved" footer="RCA &amp; Hypercare"><NumericContent value="{profile>/metrics/ticketsResolved}" scale="+" valueColor="Good" icon="sap-icon://incident" withMargin="false" /></TileContent></tileContent>',
+        '                </GenericTile>',
+        '                <GenericTile class="fioriKpiTile" header="SLA Compliance" subheader="JIRA Adherence" frameType="OneByOne">',
+        '                  <tileContent><TileContent unit="SLA" footer="On-Time Resolution"><NumericContent value="98" scale="%" valueColor="Good" indicator="Up" icon="sap-icon://accept" withMargin="false" /></TileContent></tileContent>',
+        '                </GenericTile>',
+        '                <GenericTile class="fioriKpiTile" header="Delivered Projects" subheader="Implementation &amp; AMS" frameType="OneByOne">',
+        '                  <tileContent><TileContent unit="Projects" footer="150+ XML Formats"><NumericContent value="{viewModel>/projectCount}" valueColor="Neutral" icon="sap-icon://project-definition-triangle-2" withMargin="false" /></TileContent></tileContent>',
+        '                </GenericTile>',
+        '              </FlexBox>',
+        '            </Panel>',
+        '            <Panel headerText="SAP FICO Delivery Breakdown (Analytical Donut)" class="sapUiSmallMarginBottom">',
+        '              <HBox wrap="Wrap" alignItems="Center" justifyContent="Start">',
+        '                <core:HTML content="{viewModel>/donutSvg}" />',
+        '                <VBox class="sapUiMediumMarginBegin">',
+        '                  <List items="{viewModel>/donutSegments}" showSeparators="None" class="sapUiSmallMarginBottom">',
+        '                    <StandardListItem title="{viewModel>label}" info="{viewModel>value}" infoState="{viewModel>state}" icon="{viewModel>icon}" />',
+        '                  </List>',
+        '                  <Text text="Experience Highlights — Findroids Technology Aps (2024 – Present)" class="sapUiTinyMarginBottom" />',
+        '                  <List items="{profile>/experienceHistory/0/highlights}" showSeparators="None">',
+        '                    <StandardListItem title="{profile>}" icon="sap-icon://sys-enter-2" wrapping="true" />',
+        '                  </List>',
+        '                </VBox>',
+        '              </HBox>',
+        '            </Panel>',
+        '          </IconTabFilter>',
+        '          <IconTabFilter text="Projects" icon="sap-icon://course-program" count="{viewModel>/projectCount}">',
+        '            <List items="{projects>/}" mode="None">',
+        '              <ObjectListItem',
+        '                title="{projects>title}"',
+        '                number="{projects>projectType}"',
+        '                numberUnit="{projects>duration}"',
+        '                type="Active"',
+        '                press=".onProjectPress">',
+        '                <firstStatus>',
+        '                  <ObjectStatus text="{projects>client}" state="Information" />',
+        '                </firstStatus>',
+        '                <attributes>',
+        '                  <ObjectAttribute title="Industry" text="{projects>industry}" />',
+        '                  <ObjectAttribute title="Summary" text="{projects>summary}" />',
+        '                </attributes>',
+        '              </ObjectListItem>',
+        '            </List>',
+        '          </IconTabFilter>',
+        '          <IconTabFilter text="Competencies" icon="sap-icon://competitor">',
+        '            <Panel headerText="Core Competencies" class="sapUiSmallMarginBottom">',
+        '              <List items="{profile>/coreCompetencies}">',
+        '                <StandardListItem title="{profile>}" icon="sap-icon://accept" wrapping="true" />',
+        '              </List>',
+        '            </Panel>',
+        '            <Panel headerText="Extended SAP S/4HANA &amp; ECC 6.0 Skills">',
+        '              <FlexBox wrap="Wrap" items="{profile>/extendedSkills}" class="sapUiSmallMargin">',
+        '                <ObjectStatus text="{profile>}" state="Information" class="fioriSkillTag" />',
+        '              </FlexBox>',
+        '            </Panel>',
+        '          </IconTabFilter>',
+        '        </items>',
+        '      </IconTabBar>',
+        '    </Page>',
+
+        '    <!-- ==================== APP 2: SPRO CONFIGURATION BLUEPRINTS ==================== -->',
+        '    <Page id="sproPage" showHeader="false" enableScrolling="false" backgroundDesign="Standard">',
+        '      <VBox height="100%" renderType="Bare">',
+        '        <f:ShellBar',
+        '          title="SPRO Configuration Blueprints"',
+        '          secondTitle="End-to-End SAP FI Config Hub (BP, FS00, FB60, F110, OT83)"',
+        '          homeIcon="{viewModel>/sapLogo}"',
+        '          showNavButton="true"',
+        '          navButtonPressed=".onNavBack"',
+        '          homeIconPressed=".onNavBack">',
+        '          <f:additionalContent>',
+        '            <Button icon="sap-icon://menu2" tooltip="Toggle Guides List" press=".onToggleSproMaster" />',
+        '            <Button icon="sap-icon://palette" tooltip="Switch SAP Horizon Light / Dark" press=".onToggleTheme" />',
+        '          </f:additionalContent>',
+        '          <f:profile>',
+        '            <Avatar initials="SK" displaySize="XS" press=".onProfileAvatarPress" />',
+        '          </f:profile>',
+        '        </f:ShellBar>',
+        '        <SplitContainer id="sproSplit" mode="ShowHideMode">',
+        '          <layoutData><FlexItemData growFactor="1" /></layoutData>',
+        '          <masterPages>',
+        '            <Page id="sproMasterPage" title="SAP FI Blueprints">',
+        '              <subHeader>',
+        '                <Toolbar>',
+        '                  <SearchField placeholder="Filter guides..." liveChange=".onSproSearch" width="100%" />',
+        '                </Toolbar>',
+        '              </subHeader>',
+        '              <List id="sproMasterList" mode="SingleSelectMaster" selectionChange=".onSproGuideSelect" items="{sproModel>/guides}">',
+        '                <ObjectListItem',
+        '                  title="{sproModel>shortTitle}"',
+        '                  number="{sproModel>primaryTcode}"',
+        '                  numberUnit="{sproModel>module}"',
+        '                  visible="{sproModel>visible}">',
+        '                  <firstStatus>',
+        '                    <ObjectStatus text="{sproModel>category}" state="Information" />',
+        '                  </firstStatus>',
+        '                </ObjectListItem>',
+        '              </List>',
+        '            </Page>',
+        '          </masterPages>',
+        '          <detailPages>',
+        '            <Page id="sproDetailPage" title="{selectedGuide>/title}" showNavButton="false">',
+        '              <ObjectHeader',
+        '                title="{selectedGuide>/title}"',
+        '                number="{selectedGuide>/primaryTcode}"',
+        '                numberUnit="{selectedGuide>/module}"',
+        '                icon="sap-icon://developer-settings"',
+        '                backgroundDesign="Translucent"',
+        '                responsive="true">',
+        '                <statuses>',
+        '                  <ObjectStatus title="Category" text="{selectedGuide>/category}" state="Information" />',
+        '                </statuses>',
+        '                <attributes>',
+        '                  <ObjectAttribute title="SPRO Path" text="{selectedGuide>/sproPath}" />',
+        '                </attributes>',
+        '              </ObjectHeader>',
+        '              <VBox class="sapUiResponsiveMargin">',
+        '                <MessageStrip text="{selectedGuide>/overview}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" />',
+        '                <Panel headerText="Key SAP Database Tables" expandable="true" expanded="false" class="sapUiSmallMarginBottom">',
+        '                  <Table items="{selectedGuide>/tables}">',
+        '                    <columns>',
+        '                      <Column width="12rem"><Text text="Table" /></Column>',
+        '                      <Column><Text text="Description" /></Column>',
+        '                    </columns>',
+        '                    <items>',
+        '                      <ColumnListItem>',
+        '                        <cells>',
+        '                          <ObjectIdentifier title="{selectedGuide>table}" />',
+        '                          <Text text="{selectedGuide>description}" />',
+        '                        </cells>',
+        '                      </ColumnListItem>',
+        '                    </items>',
+        '                  </Table>',
+        '                </Panel>',
+        '                <Title text="Step-by-Step Configuration &amp; Sandbox Screenshots" titleStyle="H5" class="sapUiSmallMarginTop sapUiSmallMarginBottom" />',
+        '                <VBox items="{selectedGuide>/steps}">',
+        '                  <Panel headerText="Step {selectedGuide>stepNumber}: {selectedGuide>title}" expandable="true" expanded="true" class="sapUiSmallMarginBottom">',
+        '                    <VBox class="sapUiSmallMargin">',
+        '                      <HBox wrap="Wrap" alignItems="Center" class="sapUiTinyMarginBottom">',
+        '                        <ObjectStatus title="T-Code" text="{selectedGuide>tcode}" state="Success" class="sapUiSmallMarginEnd" />',
+        '                        <ObjectStatus title="SPRO Path" text="{selectedGuide>sproPath}" state="None" />',
+        '                      </HBox>',
+        '                      <Text text="{selectedGuide>description}" class="sapUiSmallMarginBottom" />',
+        '                      <MessageStrip visible="{= !!${selectedGuide>notes} }" text="{selectedGuide>notes}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom" />',
+        '                      <Image',
+        '                        visible="{= !!${selectedGuide>screenshot} }"',
+        '                        src="{selectedGuide>screenshot}"',
+        '                        alt="{selectedGuide>caption}"',
+        '                        decorative="false"',
+        '                        width="100%"',
+        '                        press=".onZoomScreenshot"',
+        '                        class="fioriScreenshotImg sapUiTinyMarginTop" />',
+        '                      <Text visible="{= !!${selectedGuide>caption} }" text="{selectedGuide>caption} (Click image to zoom)" class="sapUiTinyMarginTop" />',
+        '                    </VBox>',
+        '                  </Panel>',
+        '                </VBox>',
+        '              </VBox>',
+        '            </Page>',
+        '          </detailPages>',
+        '        </SplitContainer>',
+        '      </VBox>',
+        '    </Page>',
+
+        '    <!-- ==================== APP 3: SAP JOULE AI ASSISTANT ==================== -->',
+        '    <Page id="joulePage" showHeader="false" backgroundDesign="Standard">',
+        '      <f:ShellBar',
+        '        title="SAP Joule AI Assistant"',
+        '        secondTitle="Interactive SPRO &amp; Prerequisite Copilot"',
+        '        homeIcon="{viewModel>/sapLogo}"',
+        '        showNavButton="true"',
+        '        navButtonPressed=".onNavBack"',
+        '        homeIconPressed=".onNavBack">',
+        '        <f:additionalContent>',
+        '          <Button icon="sap-icon://palette" tooltip="Switch SAP Horizon Light / Dark" press=".onToggleTheme" />',
+        '        </f:additionalContent>',
+        '        <f:profile>',
+        '          <Avatar initials="SK" displaySize="XS" press=".onProfileAvatarPress" />',
+        '        </f:profile>',
+        '      </f:ShellBar>',
+        '      <VBox class="fioriLaunchpadCanvas">',
+        '        <Panel headerText="Ask SAP Joule Copilot" class="sapUiSmallMarginBottom">',
+        '          <VBox class="sapUiSmallMargin">',
+        '            <HBox wrap="Wrap" class="sapUiSmallMarginBottom">',
+        '              <Button text="How to configure BP?" type="Emphasized" icon="sap-icon://collaborate" press=".onJouleQuickPrompt" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />',
+        '              <Button text="How to configure F110 &amp; DMEEX?" icon="sap-icon://money-bills" press=".onJouleQuickPrompt" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />',
+        '              <Button text="How to configure OT83 EBS?" icon="sap-icon://account" press=".onJouleQuickPrompt" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />',
+        '              <Button text="I missed GL (FS00)" icon="sap-icon://accounting-document-verification" press=".onJouleQuickPrompt" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />',
+        '              <Button text="How to post FB60 invoice?" icon="sap-icon://document-text" press=".onJouleQuickPrompt" class="sapUiTinyMarginBottom" />',
+        '            </HBox>',
+        '            <HBox alignItems="Center">',
+        '              <Input id="jouleInput" placeholder="Ask Joule about BP, OX02, OBC4, FS00, FB60, F110, or OT83..." submit=".onJouleSubmit" width="100%" class="sapUiTinyMarginEnd">',
+        '                <layoutData><FlexItemData growFactor="1" /></layoutData>',
+        '              </Input>',
+        '              <Button text="Ask Joule" type="Emphasized" icon="sap-icon://paper-plane" press=".onJouleSubmit" />',
+        '            </HBox>',
+        '          </VBox>',
+        '        </Panel>',
+
+        '        <!-- Joule Guided Response Header -->',
+        '        <MessageStrip text="{jouleModel>/assistantSummary}" type="Information" showIcon="true" class="sapUiSmallMarginBottom" />',
+
+        '        <!-- Mode A: Mandatory Prerequisites Checklist -->',
+        '        <Panel',
+        '          visible="{= ${jouleModel>/mode} === \'checklist\' }"',
+        '          headerText="{jouleModel>/checklistHeader}"',
+        '          class="sapUiSmallMarginBottom">',
+        '          <VBox class="sapUiSmallMargin">',
+        '            <List items="{jouleModel>/prerequisites}" showSeparators="All">',
+        '              <CustomListItem>',
+        '                <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiSmallMargin">',
+        '                  <CheckBox text="{jouleModel>label}" selected="{jouleModel>checked}" select=".onJoulePrereqToggle" />',
+        '                  <Button text="{jouleModel>buttonLabel}" icon="sap-icon://drill-down" press=".onJouleDrillDown" />',
+        '                </HBox>',
+        '              </CustomListItem>',
+        '            </List>',
+        '            <HBox wrap="Wrap" class="sapUiSmallMarginTop">',
+        '              <Button text="Completed All Prerequisites" type="Accept" icon="sap-icon://complete" press=".onJouleProceedToMain" class="sapUiSmallMarginEnd" />',
+        '              <Button text="Open Full Blueprint" icon="sap-icon://developer-settings" press=".onJouleOpenBlueprint" />',
+        '            </HBox>',
+        '          </VBox>',
+        '        </Panel>',
+
+        '        <!-- Mode B: Missing-Step Prerequisite Sub-Guide Drill-Down -->',
+        '        <Panel',
+        '          visible="{= ${jouleModel>/mode} === \'subguide\' }"',
+        '          headerText="Prerequisite Drill-Down: {jouleModel>/subGuide/title}"',
+        '          class="sapUiSmallMarginBottom">',
+        '          <VBox class="sapUiSmallMargin">',
+        '            <MessageStrip text="{jouleModel>/subGuide/summary}" type="Warning" showIcon="true" class="sapUiSmallMarginBottom" />',
+        '            <Text text="SPRO Path: {jouleModel>/subGuide/sproPath}" class="sapUiSmallMarginBottom" />',
+        '            <VBox items="{jouleModel>/subGuide/steps}">',
+        '              <Panel headerText="Step {jouleModel>stepNumber}: {jouleModel>title} ({jouleModel>tcode})" class="sapUiSmallMarginBottom">',
+        '                <VBox class="sapUiSmallMargin">',
+        '                  <Text text="{jouleModel>description}" class="sapUiSmallMarginBottom" />',
+        '                  <Image',
+        '                    visible="{= !!${jouleModel>screenshot} }"',
+        '                    src="{jouleModel>screenshot}"',
+        '                    alt="{jouleModel>caption}"',
+        '                    width="100%"',
+        '                    press=".onZoomScreenshot"',
+        '                    class="fioriScreenshotImg" />',
+        '                  <Text visible="{= !!${jouleModel>caption} }" text="{jouleModel>caption} (Click image to zoom)" class="sapUiTinyMarginTop" />',
+        '                </VBox>',
+        '              </Panel>',
+        '            </VBox>',
+        '            <HBox wrap="Wrap" class="sapUiSmallMarginTop">',
+        '              <Button text="Back to Prerequisites" icon="sap-icon://nav-back" press=".onJouleBackToChecklist" class="sapUiSmallMarginEnd" />',
+        '              <Button text="Mark Verified &amp; Continue" type="Accept" icon="sap-icon://accept" press=".onJouleVerifyAndReturn" />',
+        '            </HBox>',
+        '          </VBox>',
+        '        </Panel>',
+
+        '        <!-- Mode C: Full Main Configuration Steps -->',
+        '        <Panel',
+        '          visible="{= ${jouleModel>/mode} === \'mainsteps\' }"',
+        '          headerText="{jouleModel>/mainTitle} — End-to-End Steps"',
+        '          class="sapUiSmallMarginBottom">',
+        '          <VBox class="sapUiSmallMargin">',
+        '            <HBox wrap="Wrap" class="sapUiSmallMarginBottom">',
+        '              <Button visible="{= ${jouleModel>/prerequisites/length} > 0 }" text="Review Prerequisites Checklist" icon="sap-icon://checklist" press=".onJouleBackToChecklist" class="sapUiSmallMarginEnd" />',
+        '              <Button text="Open in SPRO Blueprints" icon="sap-icon://developer-settings" press=".onJouleOpenBlueprint" />',
+        '            </HBox>',
+        '            <VBox items="{jouleModel>/mainSteps}">',
+        '              <Panel headerText="Step {jouleModel>stepNumber}: {jouleModel>title} ({jouleModel>tcode})" class="sapUiSmallMarginBottom">',
+        '                <VBox class="sapUiSmallMargin">',
+        '                  <Text text="{jouleModel>description}" class="sapUiSmallMarginBottom" />',
+        '                  <Image',
+        '                    visible="{= !!${jouleModel>screenshot} }"',
+        '                    src="{jouleModel>screenshot}"',
+        '                    alt="{jouleModel>caption}"',
+        '                    width="100%"',
+        '                    press=".onZoomScreenshot"',
+        '                    class="fioriScreenshotImg" />',
+        '                  <Text visible="{= !!${jouleModel>caption} }" text="{jouleModel>caption} (Click image to zoom)" class="sapUiTinyMarginTop" />',
+        '                </VBox>',
+        '              </Panel>',
+        '            </VBox>',
+        '          </VBox>',
+        '        </Panel>',
+        '      </VBox>',
+        '    </Page>',
+
+        '    <!-- ==================== APP 4: SCHEDULE INTERVIEW & CONNECT ==================== -->',
+        '    <Page id="connectPage" showHeader="false" backgroundDesign="Standard">',
+        '      <f:ShellBar',
+        '        title="Schedule Interview &amp; Connect"',
+        '        secondTitle="{profile>/name} • Hire Me / Quick Connect"',
+        '        homeIcon="{viewModel>/sapLogo}"',
+        '        showNavButton="true"',
+        '        navButtonPressed=".onNavBack"',
+        '        homeIconPressed=".onNavBack">',
+        '        <f:additionalContent>',
+        '          <Button icon="sap-icon://palette" tooltip="Switch SAP Horizon Light / Dark" press=".onToggleTheme" />',
+        '        </f:additionalContent>',
+        '        <f:profile>',
+        '          <Avatar initials="SK" displaySize="XS" press=".onProfileAvatarPress" />',
+        '        </f:profile>',
+        '      </f:ShellBar>',
+        '      <ObjectHeader',
+        '        title="{profile>/name}"',
+        '        number="{profile>/availability/label}"',
+        '        icon="sap-icon://appointment"',
+        '        backgroundDesign="Translucent"',
+        '        responsive="true">',
+        '        <attributes>',
+        '          <ObjectAttribute title="Email" text="{profile>/email}" />',
+        '          <ObjectAttribute title="Phone" text="{profile>/phone}" />',
+        '          <ObjectAttribute title="Location" text="{profile>/location}" />',
+        '        </attributes>',
+        '      </ObjectHeader>',
+        '      <VBox class="fioriLaunchpadCanvas">',
+        '        <Panel headerText="Quick Actions" class="sapUiSmallMarginBottom">',
+        '          <HBox wrap="Wrap" class="sapUiSmallMargin">',
+        '            <Button text="Book 30-Min Meeting (Calendly)" type="Emphasized" icon="sap-icon://calendar" press=".onOpenCalendly" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />',
+        '            <Button text="Download Resume (PDF)" icon="sap-icon://pdf-attachment" press=".onDownloadResume" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />',
+        '            <Button text="Open LinkedIn Profile" icon="sap-icon://chain-link" press=".onOpenLinkedIn" class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />',
+        '            <Button text="Copy Email ID" icon="sap-icon://copy" press=".onCopyEmail" class="sapUiSmallMarginBottom" />',
+        '          </HBox>',
+        '        </Panel>',
+        '        <Panel headerText="Compose Direct Interview Invite">',
+        '          <form:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="3" labelSpanL="3" labelSpanM="4" labelSpanS="12">',
+        '            <form:content>',
+        '              <Label text="Your Name / Company" required="true" />',
+        '              <Input id="inviteNameInput" placeholder="e.g., Recruiter / Hiring Manager" />',
+        '              <Label text="Preferred Date &amp; Time" />',
+        '              <Input id="inviteSlotInput" placeholder="e.g., Friday 11:00 AM IST" />',
+        '              <Label text="Notes / Role Details" />',
+        '              <TextArea id="inviteMsgInput" rows="3" placeholder="Share role details or SAP S/4HANA scope..." />',
+        '              <Label text="" />',
+        '              <Button text="Send Email Invite" type="Emphasized" icon="sap-icon://email" press=".onSendEmailInvite" />',
+        '            </form:content>',
+        '          </form:SimpleForm>',
+        '        </Panel>',
+        '      </VBox>',
+        '    </Page>',
+
+        '  </App>',
+        '</mvc:View>'
+      ].join("\n");
+
+      Controller.extend("local.fioriLaunchpad.App", {
+        onInit: function () {
+          var oView = this.getView();
+          var oProfileModel = new JSONModel(FALLBACK_PROFILE);
+          var oProjectsModel = new JSONModel(FALLBACK_PROJECTS);
+          var oTenure = calculateExperience(FALLBACK_PROFILE.careerStartDate);
+
+          var aDefaultTiles = [
+            {
+              key: "profile",
+              header: "Consultant Profile & Impact",
+              subheader: "About Me & KPIs",
+              unit: "SLA",
+              footer: oTenure.shortLabel,
+              value: "98",
+              scale: "%",
+              valueColor: "Good",
+              indicator: "Up",
+              icon: "sap-icon://employee",
+              visible: true
+            },
+            {
+              key: "spro",
+              header: "SPRO Configuration Blueprints",
+              subheader: "Config Hub",
+              unit: "Guides",
+              footer: "BP • FS00 • FB60 • F110",
+              value: "5",
+              scale: "",
+              valueColor: "Neutral",
+              indicator: "None",
+              icon: "sap-icon://developer-settings",
+              visible: true
+            },
+            {
+              key: "joule",
+              header: "SAP Joule AI Assistant",
+              subheader: "SPRO Copilot",
+              unit: "Prereqs",
+              footer: "Prereq Drill-Down",
+              value: "6",
+              scale: "",
+              valueColor: "Good",
+              indicator: "None",
+              icon: "sap-icon://lightbulb",
+              visible: true
+            },
+            {
+              key: "connect",
+              header: "Schedule Interview & Connect",
+              subheader: "Quick Connect",
+              unit: "Chennai",
+              footer: "Calendly • Resume",
+              value: "",
+              scale: "",
+              valueColor: "Neutral",
+              indicator: "None",
+              icon: "sap-icon://appointment",
+              visible: true
+            }
+          ];
+
+          var oViewModel = new JSONModel({
+            sapLogo: SAP_LOGO_SVG,
+            shellSecondTitle: FALLBACK_PROFILE.name + " — " + FALLBACK_PROFILE.role,
+            tenureShort: oTenure.shortLabel,
+            tenureNumeric: oTenure.years + "." + oTenure.months,
+            projectCount: FALLBACK_PROJECTS.length,
+            donutSvg: buildDeliveryDonutSvg(oTenure.shortLabel),
+            donutSegments: [
+              { label: "F110 & DMEEX (150+ ISO 20022 XML)", value: "40%", state: "Information", icon: "sap-icon://money-bills" },
+              { label: "OT83 EBS & Bank Reconciliation", value: "25%", state: "Success", icon: "sap-icon://account" },
+              { label: "L2/L3 Production Support (250+ Tickets)", value: "20%", state: "Warning", icon: "sap-icon://incident" },
+              { label: "BP / CVI, GL (FS00) & FI Core", value: "15%", state: "None", icon: "sap-icon://developer-settings" }
+            ],
+            tiles: loadSavedOrder(aDefaultTiles),
+            visibleTileCount: 4,
+            isDarkTheme: false
+          });
+
+          var oSproModel = new JSONModel({ guides: [] });
+          var oSelectedGuideModel = new JSONModel({});
+          var oJouleModel = new JSONModel({
+            slug: "bp",
+            mode: "checklist",
+            assistantSummary: "Ask SAP Joule about BP, F110, OT83, FS00, or FB60. Start by verifying mandatory prerequisites or drill down into any missing configuration step.",
+            checklistHeader: "",
+            mainTitle: "",
+            prerequisites: [],
+            activePrereqId: "",
+            subGuide: {},
+            mainSteps: []
+          });
+
+          oView.setModel(oViewModel, "viewModel");
+          oView.setModel(oProfileModel, "profile");
+          oView.setModel(oProjectsModel, "projects");
+          oView.setModel(oSproModel, "sproModel");
+          oView.setModel(oSelectedGuideModel, "selectedGuide");
+          oView.setModel(oJouleModel, "jouleModel");
+
+          this._guidesBySlug = {};
+          this._loadDataFiles();
+        },
+
+        _loadDataFiles: function () {
+          var that = this;
+
+          fetchJsonSafe("./data/profile.json").then(function (oProfile) {
+            that.getView().getModel("profile").setData(oProfile);
+            var oTenure = calculateExperience(oProfile.careerStartDate);
+            var oVM = that.getView().getModel("viewModel");
+            oVM.setProperty("/tenureShort", oTenure.shortLabel);
+            oVM.setProperty("/tenureNumeric", oTenure.years + "." + oTenure.months);
+            oVM.setProperty("/donutSvg", buildDeliveryDonutSvg(oTenure.shortLabel));
+            oVM.setProperty("/shellSecondTitle", oProfile.name + " — " + oProfile.role);
+            var aTiles = oVM.getProperty("/tiles");
+            aTiles.forEach(function (t) {
+              if (t.key === "profile") {
+                t.footer = oTenure.shortLabel;
+              }
+            });
+            oVM.setProperty("/tiles", aTiles);
+          }).catch(function () {});
+
+          fetchJsonSafe("./data/projects.json").then(function (aProjects) {
+            that.getView().getModel("projects").setData(aProjects);
+            that.getView().getModel("viewModel").setProperty("/projectCount", aProjects.length);
+          }).catch(function () {});
+
+          Promise.all([
+            fetchJsonSafe("./data/configs/bp.json"),
+            fetchJsonSafe("./data/configs/f110.json"),
+            fetchJsonSafe("./data/configs/ot83.json")
+          ]).then(function (aResults) {
+            var oBp = aResults[0];
+            var oF110 = aResults[1];
+            var oOt83 = aResults[2];
+            var oFs00 = buildFs00GuideFromBp(oBp);
+
+            oBp.category = "Master Data & CVI";
+            oF110.category = "Payments & ISO 20022";
+            oOt83.category = "Bank Reconciliation";
+
+            var aGuides = [oBp, oFs00, FB60_GUIDE, oF110, oOt83].filter(Boolean).map(function (g) {
+              g.visible = true;
+              that._guidesBySlug[g.slug] = g;
+              return g;
+            });
+
+            that.getView().getModel("sproModel").setProperty("/guides", aGuides);
+            if (aGuides.length > 0) {
+              that.getView().getModel("selectedGuide").setData(aGuides[0]);
+              var oList = that.byId("sproMasterList");
+              if (oList && oList.getItems().length > 0) {
+                oList.setSelectedItem(oList.getItems()[0]);
+              }
+            }
+            that._activateJouleGuide("bp");
+          }).catch(function () {
+            // Fallback: use FB60 guide if served via file:// without CORS
+            var aFallback = [FB60_GUIDE].map(function (g) {
+              g.visible = true;
+              that._guidesBySlug[g.slug] = g;
+              return g;
+            });
+            that.getView().getModel("sproModel").setProperty("/guides", aFallback);
+            that.getView().getModel("selectedGuide").setData(FB60_GUIDE);
+            that._activateJouleGuide("fb60");
+          });
+        },
+
+        onTileDrop: function (oEvent) {
+          var oDragged = oEvent.getParameter("draggedControl");
+          var oDropped = oEvent.getParameter("droppedControl");
+          var sInsertPosition = oEvent.getParameter("dropPosition");
+
+          if (!oDragged || !oDropped || oDragged === oDropped) {
+            return;
+          }
+
+          var sDraggedKey = oDragged.data("appKey");
+          var sDroppedKey = oDropped.data("appKey");
+          var oModel = this.getView().getModel("viewModel");
+          var aTiles = oModel.getProperty("/tiles").slice();
+
+          var iDragIndex = aTiles.findIndex(function (t) { return t.key === sDraggedKey; });
+          if (iDragIndex === -1) {
+            return;
+          }
+          var oMoved = aTiles.splice(iDragIndex, 1)[0];
+          var iDropIndex = aTiles.findIndex(function (t) { return t.key === sDroppedKey; });
+          if (iDropIndex === -1) {
+            aTiles.push(oMoved);
+          } else {
+            if (sInsertPosition === "After") {
+              iDropIndex += 1;
+            }
+            aTiles.splice(iDropIndex, 0, oMoved);
+          }
+
+          oModel.setProperty("/tiles", aTiles);
+          saveTileOrder(aTiles);
+        },
+
+        onTilePress: function (oEvent) {
+          var sKey = oEvent.getSource().data("appKey");
+          var mPages = {
+            profile: "profilePage",
+            spro: "sproPage",
+            joule: "joulePage",
+            connect: "connectPage"
+          };
+          var sPageId = mPages[sKey];
+          if (sPageId) {
+            this.byId("fioriApp").to(this.byId(sPageId));
+          }
+        },
+
+        onNavBack: function () {
+          this.byId("fioriApp").to(this.byId("launchpadPage"));
+        },
+
+        onHomePress: function () {
+          this.byId("fioriApp").to(this.byId("launchpadPage"));
+        },
+
+        onShellSearch: function (oEvent) {
+          var sQuery = (oEvent.getParameter("query") || "").trim().toLowerCase();
+          var aGuideMatches = Object.keys(this._guidesBySlug).filter(function (slug) {
+            return sQuery && slug === sQuery;
+          });
+          if (aGuideMatches.length > 0) {
+            var oGuide = this._guidesBySlug[aGuideMatches[0]];
+            this.getView().getModel("selectedGuide").setData(oGuide);
+            this.byId("fioriApp").to(this.byId("sproPage"));
+            return;
+          }
+
+          var oModel = this.getView().getModel("viewModel");
+          var aTiles = oModel.getProperty("/tiles");
+          var iVisible = 0;
+          aTiles.forEach(function (t) {
+            var bMatch = !sQuery ||
+              t.header.toLowerCase().indexOf(sQuery) !== -1 ||
+              t.subheader.toLowerCase().indexOf(sQuery) !== -1 ||
+              t.footer.toLowerCase().indexOf(sQuery) !== -1;
+            t.visible = bMatch;
+            if (bMatch) {
+              iVisible += 1;
+            }
+          });
+          oModel.setProperty("/tiles", aTiles);
+          oModel.setProperty("/visibleTileCount", iVisible);
+        },
+
+        onToggleTheme: function () {
+          var oModel = this.getView().getModel("viewModel");
+          var bDark = !oModel.getProperty("/isDarkTheme");
+          oModel.setProperty("/isDarkTheme", bDark);
+          Core.applyTheme(bDark ? "sap_horizon_dark" : "sap_horizon");
+        },
+
+        onNotificationsPress: function () {
+          MessageToast.show("3 Sandbox Guides & 250+ JIRA Resolutions Loaded");
+        },
+
+        onProfileAvatarPress: function () {
+          this.byId("fioriApp").to(this.byId("profilePage"));
+        },
+
+        /* ---------- App 1: Profile & Projects ---------- */
+        onDonutSegmentSelect: function (oEvent) {
+          var oSegment = oEvent.getParameter("segment");
+          if (oSegment && oSegment.getSelected()) {
+            MessageToast.show(oSegment.getLabel() + ": " + oSegment.getDisplayedValue());
+          }
+        },
+
+        onProjectPress: function (oEvent) {
+          var oProj = oEvent.getSource().getBindingContext("projects").getObject();
+          var oContent = new VBox({
+            items: [
+              new Text({ text: oProj.summary }).addStyleClass("sapUiSmallMarginBottom"),
+              new Panel({
+                headerText: "Key Achievements",
+                content: [
+                  new VBox({
+                    items: (oProj.keyAchievements || []).map(function (item) {
+                      return new Text({ text: "• " + item }).addStyleClass("sapUiTinyMarginBottom");
+                    })
+                  }).addStyleClass("sapUiSmallMargin")
+                ]
+              }).addStyleClass("sapUiSmallMarginBottom"),
+              new HBox({
+                wrap: "Wrap",
+                items: (oProj.tcodesUsed || []).map(function (tc) {
+                  return new ObjectStatus({ text: tc, state: "Information" }).addStyleClass("fioriSkillTag");
+                })
+              })
+            ]
+          }).addStyleClass("sapUiSmallMargin");
+
+          var oDlg = new Dialog({
+            title: oProj.title,
+            contentWidth: "600px",
+            content: [oContent],
+            endButton: new Button({
+              text: "Close",
+              press: function () { oDlg.close(); }
+            }),
+            afterClose: function () { oDlg.destroy(); }
+          });
+          oDlg.open();
+        },
+
+        /* ---------- App 2: SPRO Blueprints ---------- */
+        onToggleSproMaster: function () {
+          var oSplit = this.byId("sproSplit");
+          if (oSplit.isMasterShown()) {
+            oSplit.hideMaster();
+          } else {
+            oSplit.showMaster();
+          }
+        },
+
+        onSproSearch: function (oEvent) {
+          var sQuery = (oEvent.getParameter("newValue") || "").trim().toLowerCase();
+          var oModel = this.getView().getModel("sproModel");
+          var aGuides = oModel.getProperty("/guides");
+          aGuides.forEach(function (g) {
+            g.visible = !sQuery ||
+              g.title.toLowerCase().indexOf(sQuery) !== -1 ||
+              g.primaryTcode.toLowerCase().indexOf(sQuery) !== -1 ||
+              g.module.toLowerCase().indexOf(sQuery) !== -1;
+          });
+          oModel.setProperty("/guides", aGuides);
+        },
+
+        onSproGuideSelect: function (oEvent) {
+          var oItem = oEvent.getParameter("listItem");
+          if (oItem) {
+            var oGuide = oItem.getBindingContext("sproModel").getObject();
+            this.getView().getModel("selectedGuide").setData(oGuide);
+          }
+        },
+
+        onZoomScreenshot: function (oEvent) {
+          var oImg = oEvent.getSource();
+          var oDlg = new Dialog({
+            title: oImg.getAlt() || "Sandbox Screenshot",
+            contentWidth: "85%",
+            resizable: true,
+            draggable: true,
+            content: [
+              new Image({
+                src: oImg.getSrc(),
+                width: "100%"
+              })
+            ],
+            endButton: new Button({
+              text: "Close",
+              press: function () { oDlg.close(); }
+            }),
+            afterClose: function () { oDlg.destroy(); }
+          });
+          oDlg.open();
+        },
+
+        /* ---------- App 3: SAP Joule AI Assistant ---------- */
+        _activateJouleGuide: function (sSlug, sSubPrereqId) {
+          var oGuide = this._guidesBySlug[sSlug] || this._guidesBySlug.bp || FB60_GUIDE;
+          if (!oGuide) {
+            return;
+          }
+          var aPrereqs = (oGuide.prerequisites || []).map(function (p) {
+            return Object.assign({}, p, { checked: false });
+          });
+
+          var oJoule = this.getView().getModel("jouleModel");
+          oJoule.setProperty("/slug", oGuide.slug);
+          oJoule.setProperty("/mainTitle", oGuide.title);
+          oJoule.setProperty("/prerequisites", aPrereqs);
+          oJoule.setProperty("/mainSteps", oGuide.steps || []);
+
+          if (sSubPrereqId) {
+            var oFound = aPrereqs.find(function (p) { return p.id === sSubPrereqId; });
+            if (oFound && oFound.subGuide) {
+              oJoule.setProperty("/activePrereqId", oFound.id);
+              oJoule.setProperty("/subGuide", oFound.subGuide);
+              oJoule.setProperty("/mode", "subguide");
+              oJoule.setProperty("/assistantSummary", "Joule found the missing prerequisite sub-guide: " + oFound.subGuide.title + ". Review the steps and sandbox screenshots below.");
+              return;
+            }
+          }
+
+          if (aPrereqs.length > 0) {
+            oJoule.setProperty("/mode", "checklist");
+            oJoule.setProperty("/checklistHeader", "Mandatory Prerequisites Checklist (0/" + aPrereqs.length + " Verified) — " + oGuide.primaryTcode);
+            oJoule.setProperty("/assistantSummary", "Before configuring " + oGuide.title + ", verify the mandatory prerequisites below or drill down into any step you missed.");
+          } else {
+            oJoule.setProperty("/mode", "mainsteps");
+            oJoule.setProperty("/assistantSummary", "Displaying end-to-end configuration steps for " + oGuide.title + ".");
+          }
+        },
+
+        onJouleQuickPrompt: function (oEvent) {
+          var sPrompt = oEvent.getSource().getText();
+          this.byId("jouleInput").setValue(sPrompt);
+          this._processJouleQuery(sPrompt);
+        },
+
+        onJouleSubmit: function () {
+          var sQuery = this.byId("jouleInput").getValue();
+          this._processJouleQuery(sQuery);
+        },
+
+        _processJouleQuery: function (sQuery) {
+          var q = (sQuery || "").trim().toLowerCase();
+          if (!q) {
+            return;
+          }
+          if (q.indexOf("fs00") !== -1 || q.indexOf("gl") !== -1 || q.indexOf("obd4") !== -1 || q.indexOf("ob53") !== -1) {
+            this._activateJouleGuide("bp", "gl-recon-accounts");
+          } else if (q.indexOf("ox02") !== -1 || q.indexOf("company code") !== -1) {
+            this._activateJouleGuide("bp", "company-code");
+          } else if (q.indexOf("obc4") !== -1 || q.indexOf("field status") !== -1) {
+            this._activateJouleGuide("bp", "field-status-variant");
+          } else if (q.indexOf("bucf") !== -1 || q.indexOf("number range") !== -1) {
+            this._activateJouleGuide("bp", "bp-number-ranges");
+          } else if (q.indexOf("f110") !== -1 || q.indexOf("dmee") !== -1 || q.indexOf("fbzp") !== -1 || q.indexOf("payment") !== -1) {
+            this._activateJouleGuide("f110");
+          } else if (q.indexOf("ot83") !== -1 || q.indexOf("ebs") !== -1 || q.indexOf("bank statement") !== -1) {
+            this._activateJouleGuide("ot83");
+          } else if (q.indexOf("fb60") !== -1 || q.indexOf("invoice") !== -1) {
+            this._activateJouleGuide("fb60");
+          } else {
+            this._activateJouleGuide("bp");
+          }
+        },
+
+        onJoulePrereqToggle: function () {
+          var oJoule = this.getView().getModel("jouleModel");
+          var aPrereqs = oJoule.getProperty("/prerequisites") || [];
+          var iChecked = aPrereqs.filter(function (p) { return p.checked; }).length;
+          var sTitle = oJoule.getProperty("/mainTitle");
+          oJoule.setProperty("/checklistHeader", "Mandatory Prerequisites Checklist (" + iChecked + "/" + aPrereqs.length + " Verified) — " + sTitle);
+        },
+
+        onJouleDrillDown: function (oEvent) {
+          var oPrereq = oEvent.getSource().getBindingContext("jouleModel").getObject();
+          var oJoule = this.getView().getModel("jouleModel");
+          oJoule.setProperty("/activePrereqId", oPrereq.id);
+          oJoule.setProperty("/subGuide", oPrereq.subGuide || {});
+          oJoule.setProperty("/mode", "subguide");
+          oJoule.setProperty("/assistantSummary", "Drilled into prerequisite: " + (oPrereq.subGuide ? oPrereq.subGuide.title : oPrereq.label));
+        },
+
+        onJouleBackToChecklist: function () {
+          var oJoule = this.getView().getModel("jouleModel");
+          oJoule.setProperty("/mode", "checklist");
+          oJoule.setProperty("/assistantSummary", "Review your prerequisites checklist or click any step to drill down.");
+        },
+
+        onJouleVerifyAndReturn: function () {
+          var oJoule = this.getView().getModel("jouleModel");
+          var sId = oJoule.getProperty("/activePrereqId");
+          var aPrereqs = oJoule.getProperty("/prerequisites") || [];
+          aPrereqs.forEach(function (p) {
+            if (p.id === sId) {
+              p.checked = true;
+            }
+          });
+          oJoule.setProperty("/prerequisites", aPrereqs);
+          this.onJoulePrereqToggle();
+          this.onJouleBackToChecklist();
+        },
+
+        onJouleProceedToMain: function () {
+          var oJoule = this.getView().getModel("jouleModel");
+          oJoule.setProperty("/mode", "mainsteps");
+          oJoule.setProperty("/assistantSummary", "Prerequisites confirmed. Showing end-to-end configuration steps and sandbox screenshots.");
+        },
+
+        onJouleOpenBlueprint: function () {
+          var sSlug = this.getView().getModel("jouleModel").getProperty("/slug");
+          var oGuide = this._guidesBySlug[sSlug];
+          if (oGuide) {
+            this.getView().getModel("selectedGuide").setData(oGuide);
+            this.byId("fioriApp").to(this.byId("sproPage"));
+          }
+        },
+
+        /* ---------- App 4: Schedule Interview & Connect ---------- */
+        onOpenCalendly: function () {
+          var sUrl = this.getView().getModel("profile").getProperty("/calendlyUrl");
+          window.open(sUrl, "_blank", "noopener,noreferrer");
+        },
+
+        onDownloadResume: function () {
+          var sPath = this.getView().getModel("profile").getProperty("/resumePdfPath") || "./assets/resume.pdf";
+          var oLink = document.createElement("a");
+          oLink.href = sPath;
+          oLink.download = "Santhosh_Kumar_M_SAP_FICO_Resume.pdf";
+          document.body.appendChild(oLink);
+          oLink.click();
+          document.body.removeChild(oLink);
+          MessageToast.show("Downloading Resume PDF...");
+        },
+
+        onOpenLinkedIn: function () {
+          var sUrl = this.getView().getModel("profile").getProperty("/linkedinUrl");
+          window.open(sUrl, "_blank", "noopener,noreferrer");
+        },
+
+        onCopyEmail: function () {
+          var sEmail = this.getView().getModel("profile").getProperty("/email") || "santhoshkumarm300901@gmail.com";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(sEmail).then(function () {
+              MessageToast.show("Copied: " + sEmail, { width: "22rem" });
+            }).catch(function () {
+              MessageToast.show("Email: " + sEmail, { width: "22rem" });
+            });
+          } else {
+            MessageToast.show("Email: " + sEmail, { width: "22rem" });
+          }
+        },
+
+        onSendEmailInvite: function () {
+          var sEmail = this.getView().getModel("profile").getProperty("/email");
+          var sName = this.byId("inviteNameInput").getValue().trim() || "Hiring Team";
+          var sSlot = this.byId("inviteSlotInput").getValue().trim() || "At your convenience";
+          var sMsg = this.byId("inviteMsgInput").getValue().trim() || "Would like to schedule an SAP FICO interview.";
+          var sSubject = encodeURIComponent("SAP FICO Interview Invite — " + sName);
+          var sBody = encodeURIComponent("Hi Santhosh,\n\nPreferred Slot: " + sSlot + "\n\n" + sMsg + "\n\nRegards,\n" + sName);
+          window.location.href = "mailto:" + sEmail + "?subject=" + sSubject + "&body=" + sBody;
+          MessageToast.show("Opening email invite composer...");
+        }
+      });
+
+      function mountView() {
+        XMLView.create({ definition: VIEW_XML }).then(function (oView) {
+          oView.placeAt("content");
+        });
+      }
+
+      if (typeof Core.ready === "function") {
+        Core.ready(mountView);
+      } else {
+        Core.attachInit(mountView);
+      }
+    });
+  </script>
 </head>
-<body>
-  <!-- =========================================================
-       AUTHENTIC SAP FIORI SHELL BAR (44px, #354A5F)
-       Includes standard SAP Fiori Back (<) Button + Official SAP Logo
-       ========================================================= -->
-  <header class="fiori-shellbar" role="banner">
-    <div class="shellbar-inner">
-      <div class="shellbar-left">
-        <!-- Standard SAP Fiori Nav-Back Button (Visible inside Fiori Apps) -->
-        <button
-          id="shellBackBtn"
-          type="button"
-          class="shell-nav-back-btn"
-          title="Navigate Back (SAP Fiori)"
-          aria-label="Navigate Back to Fiori Launchpad"
-          hidden
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
-
-        <!-- Official SAP Trapezoid Logo (Clicking returns Home) -->
-        <button id="shellHomeBtn" type="button" class="shell-home-btn" aria-label="SAP Fiori Launchpad Home">
-          <svg class="sap-official-logo" viewBox="0 0 72 34" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SAP Official Logo">
-            <defs>
-              <linearGradient id="sapRibbonGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#00B4F0" />
-                <stop offset="55%" stop-color="#0076CB" />
-                <stop offset="100%" stop-color="#004F9F" />
-              </linearGradient>
-            </defs>
-            <polygon points="0,0 72,0 49,34 0,34" fill="url(#sapRibbonGrad)" />
-            <text x="6" y="24.5" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="21" letter-spacing="0.5">SAP</text>
-          </svg>
-          <span id="shellAppTitle" class="shellbar-title">Home — Santhosh Kumar M</span>
-        </button>
-
-        <span id="shellExperienceBadge" class="shell-tenure-pill" title="Live auto-calculated tenure">
-          -- Yrs -- Mos
-        </span>
-      </div>
-
-      <div class="shellbar-right">
-        <button
-          id="shellSearchToggleBtn"
-          class="shell-icon-btn"
-          type="button"
-          title="Search Fiori Launchpad (Ctrl+K)"
-          aria-label="Open Fiori Search"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="11" cy="11" r="7.5"></circle>
-            <path d="m20.5 20.5-4-4"></path>
-          </svg>
-        </button>
-
-        <button
-          id="shellJouleBtn"
-          class="shell-icon-btn shell-joule-btn"
-          type="button"
-          title="Open SAP Joule AI Copilot"
-          aria-label="Open SAP Joule AI Copilot"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1L12 2Z"></path>
-          </svg>
-          <span class="shell-btn-label">Joule</span>
-        </button>
-
-        <button
-          id="themeToggleBtn"
-          class="shell-icon-btn"
-          type="button"
-          title="Switch SAP Fiori Light / Dark Theme"
-          aria-label="Toggle Theme"
-        >
-          <span id="themeIcon" aria-hidden="true">🌙</span>
-          <span id="themeLabel" class="shell-btn-label">Dark</span>
-        </button>
-
-        <button
-          id="shellAvatarBtn"
-          class="shell-avatar-btn"
-          type="button"
-          title="User Profile & Quick Actions (Me Area)"
-          aria-label="Open Me Area"
-        >
-          <span id="shellAvatarInitials">SK</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Expandable Fiori Shell Search Bar -->
-    <div id="shellSearchBarPopover" class="shell-search-popover" hidden>
-      <div class="shell-search-popover-inner">
-        <svg class="search-popover-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7.5"></circle>
-          <path d="m20.5 20.5-4-4"></path>
-        </svg>
-        <input
-          id="globalSearchInput"
-          type="search"
-          placeholder="Search Launchpad apps, T-Codes (BP, F110, OT83, FS00), or resume projects..."
-          aria-label="Search Fiori Launchpad"
-          autocomplete="off"
-        />
-        <button id="closeShellSearchBtn" class="fiori-btn-text" type="button">Close (Esc)</button>
-      </div>
-      <div id="globalSearchResults" class="global-search-results" role="listbox" hidden></div>
-    </div>
-  </header>
-
-  <!-- =========================================================
-       FIORI ANCHOR BAR (Shown on Home Launchpad, Hidden inside Apps)
-       ========================================================= -->
-  <nav id="fioriAnchorBar" class="fiori-anchor-bar" aria-label="Launchpad Groups">
-    <div class="anchor-bar-inner">
-      <a href="#group-apps" class="anchor-tab active" data-group="group-apps">My SAP FI Apps</a>
-      <a href="#group-spro-projects" class="anchor-tab" data-group="group-spro-projects">SPRO Guides &amp; Projects</a>
-      <a href="#group-resume-analytics" class="anchor-tab" data-group="group-resume-analytics">Resume &amp; Bar Chart Analytics</a>
-    </div>
-  </nav>
-
-  <!-- =========================================================
-       MAIN FIORI LAUNCHPAD CANVAS (#F7F7F7)
-       ========================================================= -->
-  <main class="launchpad-main" role="main">
-
-    <!-- -------------------------------------------------------
-         HOME LAUNCHPAD VIEW (ALL TILES POPULATED WITH RESUME DATA)
-         ------------------------------------------------------- -->
-    <div id="homeLaunchpadView" class="home-launchpad-view">
-
-      <!-- GROUP 1: 4 CORE LAUNCHPAD APPS -->
-      <section id="group-apps" class="fiori-group" aria-labelledby="headingApps">
-        <div class="group-header-row">
-          <h1 id="headingApps" class="group-heading">My SAP FI Apps</h1>
-          <span id="homeStatusChip" class="fiori-status-chip status-positive">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="homeAvailabilityLabel">Open to SAP FI / S4HANA Roles</span>
-          </span>
-        </div>
-
-        <div class="core-apps-row">
-          <!-- App Tile 1: SAP SPRO Configuration Hub -->
-          <button type="button" class="fiori-tile tile-core" data-open-app="spro">
-            <div class="tile-top">
-              <h2 class="tile-title">SAP SPRO Configuration Hub</h2>
-              <p class="tile-subtitle">Sandbox Guides &amp; Screenshots</p>
-            </div>
-            <div class="tile-middle-populated">
-              <div class="tile-kpi-inline">
-                <span id="tileSproCount" class="kpi-num kpi-blue">3</span>
-                <span class="kpi-unit">SPRO Guides</span>
-              </div>
-              <div class="tile-mini-tags">
-                <span class="mini-tag">BP / CVI</span>
-                <span class="mini-tag">F110</span>
-                <span class="mini-tag">OT83</span>
-                <span class="mini-tag">FS00</span>
-              </div>
-            </div>
-            <div class="tile-footer">
-              <span class="tile-line-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-              </span>
-              <span class="tile-footer-link">Open Hub →</span>
-            </div>
-          </button>
-
-          <!-- App Tile 2: Experience & Projects -->
-          <button type="button" class="fiori-tile tile-core" data-open-app="analytics">
-            <div class="tile-top">
-              <h2 class="tile-title">Experience &amp; Projects</h2>
-              <p id="tileEmployerSub" class="tile-subtitle">Findroids Technology Aps (2024–Present)</p>
-            </div>
-            <div class="tile-middle-populated">
-              <div class="tile-kpi-inline">
-                <span id="homeTenureKpi" class="kpi-num kpi-blue kpi-tenure">-- Yrs -- Mos</span>
-              </div>
-              <div id="tileClientsSummary" class="tile-data-line">4 Clients • 150+ XML Formats • 3 Case Studies</div>
-            </div>
-            <div class="tile-footer">
-              <span class="tile-line-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                  <line x1="4" y1="20" x2="20" y2="20"></line>
-                  <rect x="6" y="11" width="3" height="7" rx="0.5"></rect>
-                  <rect x="11" y="6" width="3" height="12" rx="0.5"></rect>
-                  <rect x="16" y="9" width="3" height="9" rx="0.5"></rect>
-                </svg>
-              </span>
-              <span id="homeProjectCount" class="tile-footer-link">3 Projects →</span>
-            </div>
-          </button>
-
-          <!-- App Tile 3: SAP Joule AI Copilot -->
-          <button type="button" class="fiori-tile tile-core" data-open-app="joule">
-            <div class="tile-top">
-              <h2 class="tile-title">SAP Joule AI Copilot</h2>
-              <p class="tile-subtitle">Guided SPRO &amp; Prerequisite Engine</p>
-            </div>
-            <div class="tile-middle-populated">
-              <div class="tile-data-line strong-line">Interactive BP / F110 / OT83 Flows</div>
-              <div class="tile-mini-tags">
-                <span class="mini-tag">6 BP Prereqs</span>
-                <span class="mini-tag">GL FS00</span>
-                <span class="mini-tag">OX02</span>
-                <span class="mini-tag">OBC4</span>
-              </div>
-            </div>
-            <div class="tile-footer">
-              <span class="tile-line-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1L12 2Z"></path>
-                </svg>
-              </span>
-              <span class="tile-footer-link">Launch AI →</span>
-            </div>
-          </button>
-
-          <!-- App Tile 4: Hire Me & Quick Connect -->
-          <button type="button" class="fiori-tile tile-core" data-open-app="hire">
-            <div class="tile-top">
-              <h2 class="tile-title">Hire Me &amp; Quick Connect</h2>
-              <p id="tileLocationSub" class="tile-subtitle">Chennai, India • +91 6374652498</p>
-            </div>
-            <div class="tile-middle-populated">
-              <div class="tile-kpi-inline">
-                <span id="tileSlaKpi" class="kpi-num kpi-positive">98%</span>
-                <span class="kpi-unit">JIRA SLA • 250+ Tickets</span>
-              </div>
-              <div id="tileEmailSub" class="tile-data-line mono-trunc">santhoshkumarm300901@gmail.com</div>
-            </div>
-            <div class="tile-footer">
-              <span class="tile-line-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                  <rect x="3" y="4" width="18" height="17" rx="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                  <circle cx="12" cy="15.5" r="2"></circle>
-                </svg>
-              </span>
-              <span class="tile-footer-status-positive">Schedule / CV →</span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- GROUP 2: SPRO GUIDES & DELIVERED RESUME PROJECTS (POPULATED QUICK-ACCESS TILES) -->
-      <section id="group-spro-projects" class="fiori-group" aria-labelledby="headingSproProjects">
-        <div class="group-header-row">
-          <h2 id="headingSproProjects" class="group-heading">SPRO Configuration Guides &amp; Delivered Projects</h2>
-          <span class="group-meta-count">Click any tile to open Fiori Object Page</span>
-        </div>
-
-        <div id="homeQuickCatalogRow" class="home-catalog-row">
-          <!-- Populated dynamically from /data/configs/index.json + /data/projects.json -->
-        </div>
-      </section>
-
-      <!-- GROUP 3: RESUME SNAPSHOT & BAR CHART ANALYTICS -->
-      <section id="group-resume-analytics" class="fiori-group" aria-labelledby="headingResumeAnalytics">
-        <div class="group-header-row">
-          <h2 id="headingResumeAnalytics" class="group-heading">Resume Summary &amp; Delivery Analytics (Bar Chart)</h2>
-          <span class="group-meta-count">Populated from Resume &amp; /data/profile.json</span>
-        </div>
-
-        <div class="home-analytics-grid">
-          <!-- Bar Chart Tile (Replaces Donut Chart) -->
-          <div class="fiori-panel analytics-chart-panel">
-            <div class="panel-header">
-              <div>
-                <h3 class="panel-title">SAP FICO Delivery &amp; Experience Metrics</h3>
-                <p class="panel-subtitle">Tickets, ISO 20022 Formats, SLA, Tenure, Clients &amp; Projects</p>
-              </div>
-              <span class="fiori-status-chip chip-blue">Bar Chart</span>
-            </div>
-            <div class="bar-chart-box">
-              <canvas id="homeBarChartCanvas" aria-label="SAP FICO Delivery Metrics Bar Chart"></canvas>
-            </div>
-          </div>
-
-          <!-- Resume Credentials Tile -->
-          <div id="homeResumeCard" class="fiori-panel resume-snapshot-panel">
-            <!-- Populated dynamically from profile.json -->
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- -------------------------------------------------------
-         APP VIEW 1: SAP SPRO CONFIGURATION HUB
-         ------------------------------------------------------- -->
-    <section id="app-spro" class="fiori-app-view" hidden aria-labelledby="appSproTitle">
-      <div class="fiori-dynamic-page-header">
-        <div>
-          <div class="breadcrumb-line">
-            <button type="button" class="breadcrumb-link" data-back-home>Launchpad Home</button>
-            <span>/</span>
-            <span>SAP SPRO Configuration Hub</span>
-          </div>
-          <div class="app-view-heading-wrap">
-            <h1 id="appSproTitle" class="app-view-title">SAP SPRO Configuration Hub</h1>
-            <span id="sproAppCountBadge" class="fiori-status-chip chip-blue">0 Guides</span>
-          </div>
-        </div>
-        <button type="button" class="fiori-back-btn" data-back-home>← Back to Launchpad</button>
-      </div>
-
-      <div class="app-view-card">
-        <div class="spro-toolbar">
-          <input
-            id="configSearchInput"
-            type="search"
-            class="fiori-input"
-            placeholder="Search by T-code (BP, F110, OT83, FS00), SPRO topic, or module..."
-            aria-label="Filter SPRO configuration guides"
-          />
-          <div id="configModuleFilters" class="filter-pills" role="group" aria-label="Filter by category"></div>
-        </div>
-
-        <div id="configListContainer" class="spro-guides-grid"></div>
-
-        <p class="sandbox-footnote">
-          All configurations &amp; screenshots are from an isolated S/4HANA sandbox environment using dummy master data.
-        </p>
-      </div>
-    </section>
-
-    <!-- -------------------------------------------------------
-         APP VIEW 2: EXPERIENCE & PROJECTS ANALYTICS (BAR CHART)
-         ------------------------------------------------------- -->
-    <section id="app-analytics" class="fiori-app-view" hidden aria-labelledby="appAnalyticsTitle">
-      <div class="fiori-dynamic-page-header">
-        <div>
-          <div class="breadcrumb-line">
-            <button type="button" class="breadcrumb-link" data-back-home>Launchpad Home</button>
-            <span>/</span>
-            <span>Experience &amp; Projects</span>
-          </div>
-          <div class="app-view-heading-wrap">
-            <h1 id="appAnalyticsTitle" class="app-view-title">Experience &amp; Project Analytics</h1>
-            <span id="analyticsSlaBadge" class="fiori-status-chip status-positive">98% SLA</span>
-          </div>
-        </div>
-        <button type="button" class="fiori-back-btn" data-back-home>← Back to Launchpad</button>
-      </div>
-
-      <div class="analytics-app-stack">
-        <div class="app-view-card">
-          <div class="section-header-inline">
-            <h2>Key Delivery KPIs &amp; Bar Chart Overview</h2>
-            <span id="analyticsExpChip" class="fiori-status-chip chip-blue">-- Yrs -- Mos</span>
-          </div>
-          <div id="analyticsKpiGrid" class="analytics-kpi-grid"></div>
-          <div class="bar-chart-box bar-chart-app">
-            <canvas id="analyticsBarChartCanvas" aria-label="Experience and Project Bar Chart"></canvas>
-          </div>
-        </div>
-
-        <div class="app-view-card">
-          <div class="section-header-inline">
-            <h2>Delivered SAP S/4HANA Projects</h2>
-            <span id="projectCountBadge" class="fiori-status-chip chip-blue">0 Projects</span>
-          </div>
-          <div id="projectsGrid" class="projects-app-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- -------------------------------------------------------
-         APP VIEW 3: SAP JOULE AI COPILOT
-         ------------------------------------------------------- -->
-    <section id="app-joule" class="fiori-app-view" hidden aria-labelledby="appJouleTitle">
-      <div class="fiori-dynamic-page-header">
-        <div>
-          <div class="breadcrumb-line">
-            <button type="button" class="breadcrumb-link" data-back-home>Launchpad Home</button>
-            <span>/</span>
-            <span>SAP Joule AI Copilot</span>
-          </div>
-          <div class="app-view-heading-wrap">
-            <h1 id="appJouleTitle" class="app-view-title">SAP Joule AI Copilot</h1>
-            <span class="fiori-status-chip chip-blue">Guided SPRO Flow</span>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button id="jouleResetBtn" type="button" class="fiori-btn fiori-btn-ghost fiori-btn-sm">↺ Reset Chat</button>
-          <button type="button" class="fiori-back-btn" data-back-home>← Back to Launchpad</button>
-        </div>
-      </div>
-
-      <div class="app-view-card joule-app-shell">
-        <div class="joule-chips-bar" role="group" aria-label="Starter prompts">
-          <button class="prompt-chip" type="button" data-prompt="How to configure BP?">How to configure BP?</button>
-          <button class="prompt-chip" type="button" data-prompt="Show all configurations">Show all configurations</button>
-          <button class="prompt-chip" type="button" data-prompt="Explain F110 Payment Run">Explain F110 Payment Run</button>
-          <button class="prompt-chip" type="button" data-prompt="Explain OT83 EBS Setup">Explain OT83 EBS Setup</button>
-        </div>
-
-        <div id="jouleChatStream" class="joule-chat-stream" aria-live="polite"></div>
-
-        <form id="jouleInputForm" class="joule-input-bar">
-          <input
-            id="jouleInput"
-            type="text"
-            class="fiori-input"
-            placeholder="Ask Joule: 'How to configure BP?', 'FS00', 'OX02', 'F110', 'OT83'..."
-            aria-label="Ask SAP Joule AI Copilot"
-            autocomplete="off"
-          />
-          <button id="jouleSendBtn" class="fiori-btn fiori-btn-primary" type="submit">Send</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- -------------------------------------------------------
-         APP VIEW 4: HIRE ME & CONNECT
-         ------------------------------------------------------- -->
-    <section id="app-hire" class="fiori-app-view" hidden aria-labelledby="appHireTitle">
-      <div class="fiori-dynamic-page-header">
-        <div>
-          <div class="breadcrumb-line">
-            <button type="button" class="breadcrumb-link" data-back-home>Launchpad Home</button>
-            <span>/</span>
-            <span>Hire Me &amp; Connect</span>
-          </div>
-          <div class="app-view-heading-wrap">
-            <h1 id="appHireTitle" class="app-view-title">Hire Me &amp; Quick Connect</h1>
-            <span id="hireAvailabilityChip" class="fiori-status-chip status-positive">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span id="hireAvailabilityLabel">Open to SAP FI / S4HANA Roles</span>
-            </span>
-          </div>
-        </div>
-        <button type="button" class="fiori-back-btn" data-back-home>← Back to Launchpad</button>
-      </div>
-
-      <div class="app-view-card hire-app-card">
-        <div class="hire-profile-header">
-          <div id="hireAvatarInitials" class="hire-avatar">SK</div>
-          <div>
-            <h2 id="hireName" class="hire-name">Santhosh Kumar M</h2>
-            <p id="hireRole" class="hire-role">SAP FICO Consultant</p>
-            <p id="hireMeta" class="hire-meta">Chennai, India • -- Years, -- Months</p>
-          </div>
-        </div>
-
-        <p id="hireSummary" class="hire-summary"></p>
-
-        <div class="hire-details-grid">
-          <div class="hire-detail-box">
-            <span class="detail-label">Email Address</span>
-            <strong id="hireEmailText" class="detail-val mono-text">--</strong>
-          </div>
-          <div class="hire-detail-box">
-            <span class="detail-label">Phone / WhatsApp</span>
-            <strong id="hirePhoneText" class="detail-val mono-text">--</strong>
-          </div>
-          <div class="hire-detail-box">
-            <span class="detail-label">Experience Tenure</span>
-            <strong id="hireTenureText" class="detail-val">--</strong>
-          </div>
-          <div class="hire-detail-box">
-            <span class="detail-label">Support &amp; Education</span>
-            <strong id="hireSlaText" class="detail-val">--</strong>
-          </div>
-        </div>
-
-        <div id="hireCompetenciesWrap" class="competencies-wrap"></div>
-
-        <div class="hire-actions-grid">
-          <button id="scheduleInterviewBtn" type="button" class="fiori-btn fiori-btn-primary">
-            📅 Schedule an Interview
-          </button>
-          <a id="resumeBtn" href="./assets/resume.pdf" download="Santhosh_Kumar_M_SAP_FICO_Resume.pdf" class="fiori-btn fiori-btn-secondary">
-            📄 Download Resume (PDF)
-          </a>
-          <a id="linkedinBtn" href="#" target="_blank" rel="noopener noreferrer" class="fiori-btn fiori-btn-secondary">
-            🔗 LinkedIn Profile ↗
-          </a>
-          <button id="copyEmailBtn" type="button" class="fiori-btn fiori-btn-secondary">
-            📋 Copy Email ID
-          </button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- =========================================================
-       OBJECT PAGE MODAL: SPRO CONFIGURATION READER
-       ========================================================= -->
-  <div id="configModalOverlay" class="fiori-overlay modal-overlay" hidden>
-    <div class="fiori-object-modal" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
-      <header class="object-page-header">
-        <div>
-          <div class="object-page-kicker">
-            <span id="configModalModule" class="fiori-status-chip chip-blue">FI</span>
-            <span id="configModalTcode" class="fiori-status-chip chip-mono">T-CODE</span>
-          </div>
-          <h2 id="configModalTitle" class="object-page-title">Configuration Guide</h2>
-        </div>
-        <button id="closeConfigModalBtn" class="fiori-icon-btn" type="button" aria-label="Close configuration modal">✕</button>
-      </header>
-      <div id="configModalBody" class="object-page-body"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       OBJECT PAGE MODAL: PROJECT CASE STUDY
-       ========================================================= -->
-  <div id="projectModalOverlay" class="fiori-overlay modal-overlay" hidden>
-    <div class="fiori-object-modal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
-      <header class="object-page-header">
-        <div>
-          <div class="object-page-kicker">
-            <span id="projectModalType" class="fiori-status-chip chip-blue">Project</span>
-            <span id="projectModalIndustry" class="fiori-status-chip chip-neutral">Industry</span>
-          </div>
-          <h2 id="projectModalTitle" class="object-page-title">Project Case Study</h2>
-        </div>
-        <button id="closeProjectModalBtn" class="fiori-icon-btn" type="button" aria-label="Close project modal">✕</button>
-      </header>
-      <div id="projectModalBody" class="object-page-body"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       SCHEDULE INTERVIEW MODAL
-       ========================================================= -->
-  <div id="interviewModalOverlay" class="fiori-overlay modal-overlay" hidden>
-    <div class="fiori-object-modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="interviewModalTitle">
-      <header class="object-page-header">
-        <div>
-          <div class="object-page-kicker">
-            <span class="fiori-status-chip status-positive">Available for Interviews</span>
-          </div>
-          <h2 id="interviewModalTitle" class="object-page-title">Schedule an Interview</h2>
-        </div>
-        <button id="closeInterviewModalBtn" class="fiori-icon-btn" type="button" aria-label="Close schedule modal">✕</button>
-      </header>
-      <div class="object-page-body">
-        <p class="modal-lead">Book a call with <strong id="modalCandidateName">Santhosh Kumar M</strong>:</p>
-        <a id="calendlyDirectLink" class="fiori-btn fiori-btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;">
-          📅 Open Calendly Booking Link ↗
-        </a>
-        <div class="divider-or"><span>or send a calendar request email</span></div>
-        <form id="quickInterviewForm" class="quick-interview-form">
-          <label class="field-label">
-            Your Name / Company
-            <input id="recruiterNameInput" class="fiori-input" type="text" placeholder="e.g., Priya Nair — SAP Practice Lead" required />
-          </label>
-          <label class="field-label">
-            Preferred Date &amp; Time Slot
-            <input id="preferredSlotInput" class="fiori-input" type="text" placeholder="e.g., Tomorrow 4:00 PM IST" required />
-          </label>
-          <label class="field-label">
-            Discussion Topic
-            <input id="interviewTopicInput" class="fiori-input" type="text" value="SAP S/4HANA FI Functional Consultant Role" required />
-          </label>
-          <button class="fiori-btn fiori-btn-secondary" type="submit">✉️ Compose Email Invite</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       ZOOMABLE SANDBOX SCREENSHOT LIGHTBOX
-       ========================================================= -->
-  <div id="lightboxOverlay" class="fiori-overlay lightbox-overlay" hidden>
-    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption">
-      <header class="lightbox-header">
-        <span id="lightboxCaption" class="lightbox-caption">Sandbox Screenshot</span>
-        <div class="lightbox-controls">
-          <button id="zoomOutBtn" class="fiori-btn fiori-btn-ghost fiori-btn-sm" type="button" aria-label="Zoom out">－</button>
-          <span id="zoomPercentLabel" class="zoom-percent">100%</span>
-          <button id="zoomInBtn" class="fiori-btn fiori-btn-ghost fiori-btn-sm" type="button" aria-label="Zoom in">＋</button>
-          <button id="zoomResetBtn" class="fiori-btn fiori-btn-ghost fiori-btn-sm" type="button">Reset</button>
-          <button id="closeLightboxBtn" class="fiori-icon-btn" type="button" aria-label="Close screenshot viewer">✕</button>
-        </div>
-      </header>
-      <div id="lightboxStage" class="lightbox-stage">
-        <img id="lightboxImage" src="" alt="SAP S/4HANA Sandbox Screenshot" />
-      </div>
-    </div>
-  </div>
-
-  <!-- SAP Fiori MessageToast -->
-  <div id="fioriToast" class="fiori-toast" role="status" aria-live="polite" aria-atomic="true"></div>
-
-  <script src="./app.js?v=5" defer></script>
-</body>
+<body class="sapUiBody" id="content"></body>
 </html>
